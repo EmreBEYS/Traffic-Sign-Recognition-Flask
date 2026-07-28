@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Trafik Levhası Tanıma Sistemi</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101820;
+            color: white;
+        }
+        
+        .container {
+            width: 900px;
+            margin: 60px auto;
+            background: #1f2a30;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+        
+        h1 {
+            color: #00c2ff;
+            margin-bottom: 10px;
+        }
+        
+        p {
+            color: #cccccc;
+        }
+        
+        .upload-box {
+            margin-top: 30px;
+            padding: 25px;
+            border: 2px dashed #00c2ff;
+            border-radius: 15px;
+            background: #162128;
+        }
+        
+        input[type="file"] {
+            margin: 15px;
+            padding: 10px;
+            background: white;
+            color: black;
+            border-radius: 8px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: #00c2ff;
+            color: #101820;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #00a6d6;
+        }
+        
+        .result {
+            margin-top: 35px;
+            background: #263640;
+            padding: 25px;
+            border-radius: 15px;
+        }
+        
+        .result img {
+            width: 180px;
+            height: 180px;
+            object-fit: contain;
+            image-rendering: pixelated;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 3px solid #00c2ff;
+        }
+        
+        .confidence {
+            font-size: 24px;
+            color: #00ff9d;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Yapay Zeka Destekli Trafik Levhası Tanıma Sistemi</h1>
+        <p>Bu sistem, yüklenen trafik levhası görselini derin öğrenme modeli ile analiz eder.</p>
+        <p>
+            Bu model GTSRB veri setindeki 43 trafik levhası sınıfı üzerinde eğitilmiştir. Türkiye trafik levhaları için daha yüksek doğruluk elde etmek amacıyla yerel veri setiyle yeniden eğitim yapılabilir.
+        </p>
+        <form method="POST" enctype="multipart/form-data" class="upload-box">
+            <h3>Bir trafik levhası görseli yükleyin</h3>
+            <input type="file" name="image" accept="image/*,.ppm" required>
+            <br>
+            <button type="submit">Tahmin Et</button>
+        </form>
+
+        {% if result %}
+        <div class="result">
+            <h2>Tahmin Sonucu</h2>
+
+            {% if image_path %}
+            <img src="{{ image_path }}" alt="Yüklenen Görsel"> {% endif %}
+
+            <h3>{{ result.class_name }}</h3>
+            <p>Sınıf ID: {{ result.class_id }}</p>
+            <p class="confidence">Güven Oranı: %{{ result.confidence }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+</body>
+
+</html>

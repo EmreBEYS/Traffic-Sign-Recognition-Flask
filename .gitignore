@@ -1,0 +1,26 @@
+# Dataset
+DataSet/
+dataset/
+datasets/
+
+# Trained models
+models/*.h5
+models/*.keras
+models/*.pth
+models/*.pt
+
+# Python cache
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.idea/
+.vscode/
