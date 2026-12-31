@@ -49,6 +49,23 @@ def split_tracks(root, num_classes=43, seed=42):
     return train, val
 
 
+def split_for_calibration(root, num_classes=43, seed=42):
+    """Keep validation unchanged and reserve 1/8 of the remaining tracks per class."""
+    pool, val = split_tracks(root, num_classes, seed)
+    groups = defaultdict(set)
+    for _, group in pool:
+        groups[group[0]].add(group)
+    rng = random.Random(seed + 1)
+    reserved = set()
+    for label, tracks in groups.items():
+        if len(tracks) < 2:
+            raise ValueError(f"Class {label} needs at least three tracks for calibration")
+        reserved.update(rng.sample(sorted(tracks), max(1, round(len(tracks) / 8))))
+    train = [row for row in pool if row[1] not in reserved]
+    calibration = [row for row in pool if row[1] in reserved]
+    return train, val, calibration
+
+
 def load_images(rows, size):
     images = np.empty((len(rows), size, size, 3), dtype=np.float32)
     labels = np.empty(len(rows), dtype=np.int64)
@@ -65,7 +82,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", nargs="?", default="DataSet/WorkingDataSet")
-    train, val = split_tracks(parser.parse_args().root)
-    for name, rows in (("Training", train), ("Validation", val)):
+    train, val, calibration = split_for_calibration(parser.parse_args().root)
+    for name, rows in (("Training", train), ("Validation", val), ("Calibration", calibration)):
         print(f"{name}: {len(rows)} images, {len({g for _, g in rows})} tracks")
     print("Shared tracks: 0")
