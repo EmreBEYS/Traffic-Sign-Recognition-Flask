@@ -1,7 +1,5 @@
 import os
-import numpy as np
-from PIL import Image
-from sklearn.model_selection import train_test_split
+from gtsrb_split import split_tracks, load_images
 from tensorflow.keras.utils import to_categorical
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Conv2D, MaxPool2D, Dense, Flatten, Dropout
@@ -11,52 +9,12 @@ DATASET_PATH = "DataSet/WorkingDataSet"
 IMG_SIZE = 32
 NUM_CLASSES = 43
 
-data = []
-labels = []
+train_rows, val_rows = split_tracks(DATASET_PATH, NUM_CLASSES, seed=42)
+print(f"Eğitim: {len(train_rows)} görüntü, doğrulama: {len(val_rows)} görüntü")
+print("Ortak levha grubu: 0")
 
-print("Veri seti okunuyor...")
-for class_id in range(NUM_CLASSES):
-    class_folder_name = str(class_id).zfill(5)
-    class_path = os.path.join(DATASET_PATH, class_folder_name)
-
-    if not os.path.exists(class_path):
-        print(f"Uyarı: Klasör bulunamadı: {class_path}")
-        continue
-
-    for img_name in os.listdir(class_path):
-        try:
-            img_path = os.path.join(class_path, img_name)
-
-            image = Image.open(img_path)
-            image = image.convert("RGB")
-            image = image.resize((IMG_SIZE, IMG_SIZE))
-            image = np.array(image)
-
-            data.append(image)
-            labels.append(class_id)
-
-        except Exception as e:
-            print(f"Hata oluştu: {img_name} -> {e}")
-
-data = np.array(data)
-labels = np.array(labels)
-
-print("Toplam görüntü sayısı:", len(data))
-print("Toplam etiket sayısı:", len(labels))
-
-if len(data) == 0:
-    print("Hiç görüntü okunamadı. WorkingDataSet klasör yapısını kontrol et.")
-    exit()
-
-data = data / 255.0
-
-X_train, X_val, y_train, y_val = train_test_split(
-    data,
-    labels,
-    test_size=0.2,
-    random_state=42,
-    stratify=labels
-)
+X_train, y_train = load_images(train_rows, IMG_SIZE)
+X_val, y_val = load_images(val_rows, IMG_SIZE)
 
 y_train = to_categorical(y_train, NUM_CLASSES)
 y_val = to_categorical(y_val, NUM_CLASSES)
