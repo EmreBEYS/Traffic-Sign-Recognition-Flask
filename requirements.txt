@@ -1,6 +1,7 @@
 tensorflow
 opencv-python
-numpy
+# TensorFlow 2.22.1 fails to import with NumPy 2.6.0. Tested with 2.2.6.
+numpy<2.3
 pandas
 matplotlib
 scikit-learn
