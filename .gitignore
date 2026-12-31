@@ -25,3 +25,6 @@ env/
 # IDE
 .idea/
 .vscode/
+
+# Local upload remnants from older versions
+static/uploads/

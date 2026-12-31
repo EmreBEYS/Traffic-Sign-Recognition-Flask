@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Trafik Levhası Tanıma Sistemi</title>
 
     <style>
@@ -14,7 +15,7 @@
         }
         
         .container {
-            width: 900px;
+            max-width: 900px;
             margin: 60px auto;
             background: #1f2a30;
             padding: 35px;
@@ -41,7 +42,9 @@
         }
         
         input[type="file"] {
-            margin: 15px;
+            box-sizing: border-box;
+            max-width: 100%;
+            margin: 15px auto;
             padding: 10px;
             background: white;
             color: black;
@@ -74,7 +77,8 @@
             width: 180px;
             height: 180px;
             object-fit: contain;
-            image-rendering: pixelated;
+            max-width: 100%;
+            box-sizing: border-box;
             background: white;
             padding: 10px;
             border-radius: 12px;
@@ -100,10 +104,16 @@
         </p>
         <form method="POST" enctype="multipart/form-data" class="upload-box">
             <h3>Bir trafik levhası görseli yükleyin</h3>
-            <input type="file" name="image" accept="image/*,.ppm" required>
+            <p id="formats">PNG, JPG, JPEG veya PPM · En fazla 5 MiB ve 12 megapiksel</p>
+            <input type="file" name="image" accept=".png,.jpg,.jpeg,.ppm"
+                   aria-label="Levha görseli" aria-describedby="formats" required>
             <br>
             <button type="submit">Tahmin Et</button>
         </form>
+
+        {% if error_message %}
+        <p role="alert" style="color: #ffb4a8">{{ error_message }}</p>
+        {% endif %}
 
         {% if result %}
         <div class="result">

@@ -64,7 +64,7 @@ Users can upload a traffic sign image for classification.
 
 The trained CNN predicts the uploaded traffic sign and displays the classification result.
 
-![Prediction Result](docs/screenshots/result.png)
+The results page embeds a PNG preview and shows the top three predictions and uncertainty.
 
 ---
 
@@ -196,7 +196,22 @@ Open your browser
 http://127.0.0.1:5000
 ```
 
-Upload a traffic sign image and the trained model will predict the corresponding class.
+Upload one static PNG, JPEG (.jpg or .jpeg) or PPM image. The maximum file size is 5 MiB and the decoded image may contain up to 12 million pixels. The multipart request has an additional 64 KiB allowance for headers.
+
+## Upload handling
+
+- Flask accepts one file part. Pillow checks the actual format against the extension, verifies and decodes the image, applies EXIF orientation and converts it to RGB.
+- The model and preview use the same oriented pixels. The preview is a metadata-free PNG up to 360 × 360 embedded directly in the response. PPM files require no browser plugin.
+- The application handles uploads in memory without creating persistent files or using the client filename as a path. Results carry a no-store cache policy. Flask's static route is disabled.
+- Files previously committed under `static/uploads/` are still part of the repository. Do not publish this directory via a reverse proxy. The ignore rule only affects new files.
+- The form shows errors for invalid images (400), size or part limits (413), unsupported or mismatched formats (415), and unavailable inference (503). Internal exception details stay in server logs.
+- Use `python app.py` for local development. For public deployment, use a production WSGI server with request and concurrency limits. Keep debug mode off.
+
+Run the upload tests without a trained model:
+
+```bash
+python -m unittest discover -s tests -p test_uploads.py -v
+```
 
 ---
 
