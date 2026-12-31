@@ -1,0 +1,52 @@
+<svg class="scene" viewBox="0 0 1100 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#84c4c7"/><stop offset=".62" stop-color="#ffe4af"/><stop offset="1" stop-color="#eeac68"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#0a3037"/><stop offset=".37" stop-color="#0a3037" stop-opacity="1"/>
+      <stop offset=".66" stop-color="#0a3037" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pole"><stop stop-color="#65787b"/><stop offset=".5" stop-color="#cfdbd9"/><stop offset="1" stop-color="#536668"/></linearGradient>
+    <g id="fir" fill="currentColor">
+      <path d="M0 0l-10 27 5-2-12 21 8-2-14 26 20-4v14h6V66l20 4L9 44l8 2-12-21 5 2Z"/>
+    </g>
+    <g id="grove">
+      {% for i in range(14) %}
+      <use href="#fir" transform="translate({{ i*13 }} 0) scale({{ 0.34 + (i*13%9)/17 }}) translate(0 -75)"/>
+      {% endfor %}
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1100v240H0z"/>
+  <circle cx="792" cy="88" r="80" fill="#fff4d5" opacity=".18"/>
+  <circle cx="792" cy="88" r="48" fill="#fff4c9"/>
+  <path fill="#fff9e5" opacity=".58" d="M620 48h100l-47-3-12-3-24 3zm193 15h163l-37-5-37-1-18-4-19 6zm-85 29h62l-34-3z"/>
+  <path fill="#84a6a1" d="M310 152 551 59l29 17 42-13 33 20 36-12 54 37 26-12 45 12 65-30 36 7 57-41 148 92v104H310Z"/>
+  <path fill="#547f80" d="M364 180 595 73l47 25 32-4 36 20 36-2 42 15 53-22 41-6 118-52 105 42v156H350Z"/>
+  <path fill="#346266" d="M210 155 528 62l168 50 98 31 86-25 245-66v190H210Z"/>
+  <g color="#346266">
+    <use href="#grove" transform="translate(623 115) scale(.54) skewY(13)"/>
+    <use href="#grove" transform="translate(846 132) scale(.68) skewY(-16)"/>
+  </g>
+  <path fill="#1b4f50" d="M390 80Q610 115 780 148L1100 90v150H390Z"/>
+  <g color="#163f40">
+    <use href="#grove" transform="translate(562 158) scale(.96) skewY(2)"/>
+    <use href="#grove" transform="translate(951 151) scale(1.2) skewY(-9)"/>
+    <use href="#fir" transform="translate(1054 10) scale(1.8)"/>
+    <use href="#fir" transform="translate(1011 57) scale(1.2)"/>
+  </g>
+  <path fill="#94a369" d="M400 149Q700 164 808 149L1100 136v104H400Z"/>
+  <path fill="#597e55" d="M403 154 770 166 592 223 901 178 1100 151v89H400Z"/>
+  <path fill="#143e3c" d="M925 217 1100 156v84H863Z"/>
+  <path fill="#e7d59c" d="M817 148C700 164 855 168 444 240h553C666 167 860 168 817 148Z"/>
+  <path fill="#37494c" d="M817 148C709 167 872 165 476 240h479C665 171 856 164 817 148Z"/>
+  <path fill="none" stroke="#fff3ca" stroke-width="2.6" d="M526 240C845 174 732 164 815 149M916 240C675 175 852 165 817 149"/>
+  <path fill="#fff0c0" d="M695 240l33-21h13l-25 21zm51-31 12-11h9l-11 11zm21-19 9-8h5l-8 8zm15-13 7-6h4l-7 6zm11-10 5-5h2l-4 5z"/>
+  <g transform="translate(940 97) rotate(4)">
+    <path fill="url(#pole)" d="M-6 32H6V165H-6Z"/>
+    <circle r="62" fill="#183d43"/><circle cx="-3" cy="-2" r="61" fill="#fff8eb"/>
+    <circle cx="-3" cy="-2" r="55" stroke="#df4535" stroke-width="10" fill="#fffbef"/>
+    <text x="-4" y="18" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="58" fill="#192d30">50</text>
+  </g>
+  <path fill="url(#shade)" d="M0 0h1100v240H0z"/>
+</svg>

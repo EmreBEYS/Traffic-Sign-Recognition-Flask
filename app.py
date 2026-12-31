@@ -1,8 +1,12 @@
 import base64
+import csv
+import json
+import math
 import struct
+from pathlib import Path
 from io import BytesIO
 
-from flask import Flask, Request, render_template, request
+from flask import Flask, Request, render_template, request, send_from_directory
 from PIL import Image, ImageOps
 from werkzeug.exceptions import BadRequest, RequestEntityTooLarge, UnsupportedMediaType
 
@@ -13,17 +17,54 @@ class UploadRequest(Request):
         return BytesIO()
 
 
-# This page uses inline CSS and a generated PNG. Never expose old static/uploads.
+# Serve only the dedicated UI directory, never static/uploads.
 app = Flask(__name__, static_folder=None)
 app.request_class = UploadRequest
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_PIXELS = 12_000_000
 FORMATS = {"png": "PNG", "jpg": "JPEG", "jpeg": "JPEG", "ppm": "PPM"}
 app.config.update(
+    REPORTS_DIR=Path(app.root_path) / "reports",
     MAX_CONTENT_LENGTH=MAX_FILE_BYTES + 64 * 1024,  # multipart envelope
     MAX_FORM_MEMORY_SIZE=128 * 1024,
     MAX_FORM_PARTS=1,
 )
+
+
+@app.get("/ui/<name>")
+def ui(name):
+    return send_from_directory("ui", name)
+
+
+def metric(value, upper=1):
+    number = float(value)
+    if not math.isfinite(number) or not 0 <= number <= upper:
+        raise ValueError("Invalid metric")
+    return number
+
+
+@app.context_processor
+def performance():
+    root = Path(app.config["REPORTS_DIR"])
+    history, scores = [], {}
+    try:
+        with (root / "training/history.csv").open(encoding="utf-8-sig", newline="") as stream:
+            for row in csv.DictReader(stream):
+                history.append([int(row["epoch"]) + 1, metric(row["accuracy"]),
+                                metric(row["val_accuracy"]), metric(row["loss"], math.inf),
+                                metric(row["val_loss"], math.inf)])
+    except (OSError, csv.Error, ValueError, TypeError, KeyError, OverflowError):
+        history = []
+
+    for split in ("validation", "test"):
+        try:
+            data = json.loads((root / split / "metrics.json").read_text(encoding="utf-8"))
+            if data["split"] == split:
+                scores[split] = [metric(data[k]) for k in
+                                 ("accuracy", "macro_precision", "macro_recall", "macro_f1")]
+        except (OSError, ValueError, TypeError, KeyError, OverflowError):
+            continue
+    return dict(history=history, scores=scores)
 
 
 @app.after_request
@@ -32,7 +73,7 @@ def response_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'none'; img-src data:; style-src 'unsafe-inline'; "
+        "default-src 'none'; img-src data: blob:; style-src 'self'; script-src 'self'; "
         "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
     )
     return response

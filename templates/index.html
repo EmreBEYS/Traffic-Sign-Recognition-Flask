@@ -1,144 +1,140 @@
-<!DOCTYPE html>
+{% macro icon(name, size=20) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+<!doctype html>
 <html lang="tr">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Trafik Levhası Tanıma Sistemi</title>
-
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #101820;
-            color: white;
-        }
-        
-        .container {
-            max-width: 900px;
-            margin: 60px auto;
-            background: #1f2a30;
-            padding: 35px;
-            border-radius: 18px;
-            box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
-            text-align: center;
-        }
-        
-        h1 {
-            color: #00c2ff;
-            margin-bottom: 10px;
-        }
-        
-        p {
-            color: #cccccc;
-        }
-        
-        .upload-box {
-            margin-top: 30px;
-            padding: 25px;
-            border: 2px dashed #00c2ff;
-            border-radius: 15px;
-            background: #162128;
-        }
-        
-        input[type="file"] {
-            box-sizing: border-box;
-            max-width: 100%;
-            margin: 15px auto;
-            padding: 10px;
-            background: white;
-            color: black;
-            border-radius: 8px;
-        }
-        
-        button {
-            padding: 12px 25px;
-            background: #00c2ff;
-            color: #101820;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        
-        button:hover {
-            background: #00a6d6;
-        }
-        
-        .result {
-            margin-top: 35px;
-            background: #263640;
-            padding: 25px;
-            border-radius: 15px;
-        }
-        
-        .result img {
-            width: 180px;
-            height: 180px;
-            object-fit: contain;
-            max-width: 100%;
-            box-sizing: border-box;
-            background: white;
-            padding: 10px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            border: 3px solid #00c2ff;
-        }
-        
-        .confidence {
-            font-size: 24px;
-            color: #00ff9d;
-            font-weight: bold;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Levha • Trafik levhası tanıma</title>
+  <link rel="stylesheet" href="{{ url_for('ui', name='style.css') }}">
+  <script src="{{ url_for('ui', name='app.js') }}" defer></script>
 </head>
-
 <body>
-
-    <div class="container">
-        <h1>Yapay Zeka Destekli Trafik Levhası Tanıma Sistemi</h1>
-        <p>Bu sistem, yüklenen trafik levhası görselini derin öğrenme modeli ile analiz eder.</p>
-        <p>
-            Bu model GTSRB veri setindeki 43 trafik levhası sınıfı üzerinde eğitilmiştir. Türkiye trafik levhaları için daha yüksek doğruluk elde etmek amacıyla yerel veri setiyle yeniden eğitim yapılabilir.
-        </p>
-        <form method="POST" enctype="multipart/form-data" class="upload-box">
-            <h3>Bir trafik levhası görseli yükleyin</h3>
-            <p id="formats">PNG, JPG, JPEG veya PPM · En fazla 5 MiB ve 12 megapiksel</p>
-            <input type="file" name="image" accept=".png,.jpg,.jpeg,.ppm"
-                   aria-label="Levha görseli" aria-describedby="formats" required>
-            <br>
-            <button type="submit">Tahmin Et</button>
+<svg class="icons" aria-hidden="true">
+  <defs>
+    <g id="i-scan"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M2 12h20"/></g>
+    <g id="i-chart"><path d="M4 20V10m8 10V4m8 16v-6" stroke-width="3"/></g>
+    <g id="i-moon"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></g>
+    <g id="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g>
+    <g id="i-upload"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></g>
+    <g id="i-photo"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 4-5 4 5"/></g>
+    <g id="i-shield"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></g>
+    <g id="i-arrow"><path d="M4 12h16m-6-6 6 6-6 6"/></g>
+    <g id="i-target"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></g>
+  </defs>
+</svg>
+<header><div class="wrap row">
+  <a href="/" class="brand" aria-label="Levha ana sayfa">
+    <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+      <rect x="5" y="5" width="30" height="30" rx="6" transform="rotate(45 20 20)" fill="#ffbd46"/>
+      <path d="M14 30v-9q0-7 7-7h5m-5-5 5 5-5 5" fill="none" stroke="#113538" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>Levha
+  </a>
+  <nav aria-label="Ana menü">
+    <a href="#analiz" aria-current="page">{{ icon('scan',17) }} Levha analizi</a>
+    <a href="#performans">{{ icon('chart',16) }} Performans</a>
+  </nav>
+  <button type="button" id="theme" aria-label="Koyu temaya geç">{{ icon('moon') }}{{ icon('sun') }}</button>
+</div></header>
+<main class="wrap">
+  <section id="analiz">
+    <div class="hero">
+      {% include 'landscape.html' %}
+      <div class="headline">
+        <div class="eyebrow"><span></span> GTSRB &nbsp; / &nbsp; 43 LEVHA SINIFI</div>
+        <h1>Trafik levhasını tanı</h1>
+        <p>Tek bir levhanın fotoğrafını yükle, modelin en olası üç tahminini ve güven değerlerini incele.</p>
+      </div>
+    </div>
+    <div class="grid">
+      <section class="panel">
+        <h2>{{ icon('photo',22) }} Görsel yükle</h2>
+        <form action="/" method="post" enctype="multipart/form-data" id="upload">
+          <label class="drop" id="drop">
+            <input type="file" name="image" accept=".jpg,.jpeg,.png,.ppm" aria-label="Görsel seç" aria-describedby="limits" required>
+            <span class="prompt" {% if result %}hidden{% endif %}>
+              <span class="upload-icon">{{ icon('upload',27) }}</span>
+              <strong>Görseli buraya sürükle</strong>
+              <span>veya <b>dosya seç</b></span>
+            </span>
+            <span id="preview" {% if not result %}hidden{% endif %}>
+              <img {% if image_path %}src="{{ image_path }}"{% endif %} alt="Yüklenen görsel">
+              <span id="filename">Görseli değiştir</span>
+            </span>
+          </label>
+          <p id="limits">JPG, PNG, PPM <span>·</span> En fazla 5 MiB ve 12 megapiksel</p>
+          <p id="error" role="alert" {% if not error_message %}hidden{% endif %}>{{ error_message }}</p>
+          <button class="action" type="submit">{{ icon('scan') }} <span>Levhayı analiz et</span> {{ icon('arrow') }}</button>
+          <p class="privacy">{{ icon('shield',16) }} Görselin sunucuda saklanmaz.</p>
         </form>
-
-        {% if error_message %}
-        <p role="alert" style="color: #ffb4a8">{{ error_message }}</p>
-        {% endif %}
-
+      </section>
+      <section class="panel output" id="sonuc" tabindex="-1" aria-live="polite">
+        <h2>{{ icon('target',22) }} Analiz sonucu</h2>
+        <div id="loading" class="center" hidden role="status"><span class="spinner"></span><strong>Levha analiz ediliyor…</strong></div>
+        <div id="empty" class="center" {% if result %}hidden{% endif %}>
+          <div class="scope">{{ icon('scan',56) }}</div>
+          <strong>Henüz bir analiz yok</strong>
+          <p>Bir görsel seçip analizi başlattığında tahminler burada görünecek.</p>
+        </div>
         {% if result %}
-        <div class="result">
-            <h2>Tahmin Sonucu</h2>
-
-            {% if image_path %}
-            <img src="{{ image_path }}" alt="Yüklenen Görsel"> {% endif %}
-
-            <h3>{{ result.class_name }}</h3>
-            <p>Sınıf ID: {{ result.class_id }}</p>
-            <p class="confidence">
-                {{ "Kalibre edilmiş güven" if result.calibrated else "Kalibre edilmemiş skor" }}
-                %{{ result.confidence }}
-            </p>
-            <p>Shannon entropisi {{ result.entropy_nats }} nat</p>
-            <p>Belirsizlik (0–1) {{ result.normalized_entropy }} · 1'e yaklaştıkça belirsizlik artar.</p>
-            <h3>En yüksek üç tahmin</h3>
-            {% for item in result.top_three %}
-            <p>{{ item.class_name }} · %{{ item.score }}</p>
-            {% endfor %}
-            <p>Model yalnızca 43 sınıfı karşılaştırır. Yüksek skor, görüntüde bir levha bulunduğunu garanti etmez.</p>
+        <div id="prediction">
+          <div class="winner"><h3>{{ result.class_name }}</h3><span>Sınıf {{ result.class_id }}</span></div>
+          <div class="gauges">
+          {% for value, caption in [(result.confidence, 'Kalibre edilmiş güven' if result.calibrated else 'Kalibre edilmemiş skor'), (result.normalized_entropy * 100, 'Belirsizlik')] %}
+            <div class="gauge">
+              <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="{{ value }} 100"/></svg>
+              <div><strong>%{{ ('%.2f'|format(value))|replace('.', ',') }}</strong><small>{{ caption }}</small></div>
+            </div>
+          {% endfor %}
+          </div>
+          <h4>En olası üç sınıf</h4>
+          {% for item in result.top_three %}
+            <div class="rank"><span>{{ item.class_name }}</span><b>%{{ ('%.2f'|format(item.score))|replace('.', ',') }}</b></div>
+            <progress value="{{ item.score }}" max="100" aria-label="{{ item.class_name }}"></progress>
+          {% endfor %}
+          <details><summary>Shannon entropisi · {{ result.entropy_nats }} nat</summary>
+            <p>Belirsizlik, entropinin ln(43) değerine bölünmesiyle hesaplanır. %100’e yaklaştıkça tahminler birbirine yaklaşır. Yüksek güven, görüntüde levha olduğunu garanti etmez.</p>
+          </details>
         </div>
         {% endif %}
+      </section>
     </div>
-
+  </section>
+  <section id="performans" hidden>
+    <h1>Model performansı</h1>
+    <p>Eğitim geçmişi ve son değerlendirme raporları</p>
+    {% if history %}
+    <div class="grid">
+      {% for title in ['Doğruluk', 'Kayıp'] %}
+      <article class="panel">
+        <h2>{{ icon('chart') }} {{ title }}</h2>
+        <div class="legend"><span>Eğitim</span><span>Doğrulama</span></div>
+        <canvas aria-label="{{ title }} grafiği" role="img"></canvas>
+      </article>
+      {% endfor %}
+    </div>
+    <details class="panel"><summary>Epoch değerleri ({{ history|length }})</summary>
+      <div class="scroll"><table><thead><tr><th>Epoch</th><th>Eğitim doğruluğu</th><th>Doğrulama doğruluğu</th><th>Eğitim kaybı</th><th>Doğrulama kaybı</th></tr></thead>
+      <tbody id="history">{% for row in history %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+    </details>
+    {% else %}
+    <div class="panel"><h2>{{ icon('chart') }} Eğitim grafikleri</h2><p>Okunabilir eğitim geçmişi bulunamadı. Doğruluk ve kayıp grafiklerini oluşturmak için <code>python train_model.py</code> çalıştır.</p></div>
+    {% endif %}
+    {% for split, values in scores.items() %}
+    <article class="panel">
+      <h2>{{ icon('target') }} {{ 'Doğrulama' if split == 'validation' else 'Bağımsız test' }} sonuçları</h2>
+      {% for caption in ['Doğruluk', 'Makro kesinlik', 'Makro duyarlılık', 'Makro F1'] %}
+        {% set score = values[loop.index0] * 100 %}
+        <div class="rank"><span>{{ caption }}</span><b>%{{ ('%.2f'|format(score))|replace('.', ',') }}</b></div>
+        <progress value="{{ score }}" max="100" aria-label="{{ caption }}"></progress>
+      {% endfor %}
+    </article>
+    {% else %}
+    <div class="panel"><h2>{{ icon('target') }} Değerlendirme</h2><p>Okunabilir rapor bulunamadı. Modeli eğittikten sonra <code>python evaluate.py</code> çalıştır.</p></div>
+    {% endfor %}
+  </section>
+  <footer><span>Levha · GTSRB</span><span>Yalnızca eğitim amaçlıdır.</span></footer>
+</main>
 </body>
-
 </html>
