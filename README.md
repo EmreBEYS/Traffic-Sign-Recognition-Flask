@@ -122,6 +122,7 @@ Traffic-Sign-Recognition-Flask/
 │
 ├── app.py
 ├── predict.py
+├── augmentation.py
 ├── gtsrb_split.py
 ├── evaluate.py
 ├── train_model.py
@@ -209,6 +210,25 @@ After training, the model will automatically be stored inside
 ```text
 models/
 ```
+
+---
+
+## Training-only data augmentation
+
+Training uses online augmentation by default. The grouped split is computed first. Each epoch shuffles the original training samples and draws new transforms, leaving about 20% unchanged. No augmented files are written to disk. Validation, independent testing and Flask inference continue to use clean images.
+
+For transformed images, one bilinear affine operation combines rotation (±8°), translation (±5% per axis) and zoom (0.93–1.07). Brightness and contrast factors range from 0.85 to 1.15. Mild Gaussian blur (15% probability) and noise (20%, standard deviation 0.015) simulate image degradation. Values stay in [0, 1]. No flips are applied because directions and digits must remain meaningful.
+
+To compare with a clean baseline, keep the dataset unchanged and run:
+
+```bash
+python train_model.py --no-augmentation
+python evaluate.py --model models/traffic_sign_model_baseline.h5 --output reports/baseline
+python train_model.py
+python evaluate.py --output reports/augmented
+```
+
+The baseline uses the `_baseline` suffix for model and graph files. The default training run replaces the usual `models/traffic_sign_model.h5` and training graphs. Both runs use seed 42 and the same training order. Compare `validation/metrics.json` and class recall in `validation/classification_report.csv` under each output directory. Reserve the independent test set for final evaluation.
 
 ---
 
