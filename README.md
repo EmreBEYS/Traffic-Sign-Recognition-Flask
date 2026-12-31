@@ -40,7 +40,11 @@ This project demonstrates practical applications of computer vision, deep learni
 
 # 📷 Application Preview
 
-The following screenshots demonstrate the complete workflow of the application.
+The responsive Turkish interface includes drag and drop, local file previews, animated analysis feedback, top-three probability bars, confidence and normalized entropy gauges. The theme follows the browser preference until you switch it. Only the theme preference is stored locally.
+
+The Performans tab reads the latest default reports on page load. Training and validation curves come from `reports/training/history.csv`. Accuracy, macro precision, recall and F1 come from `reports/validation/metrics.json` and `reports/test/metrics.json` when available. Run training and evaluation for the same model before comparing these files. Missing or invalid reports show setup instructions instead of sample values. Refresh after generating reports.
+
+Styles and JavaScript are served from `ui/`. The old upload directory remains inaccessible through Flask.
 
 ---
 
@@ -56,7 +60,7 @@ The landing page of the Flask web application.
 
 Users can upload a traffic sign image for classification.
 
-![Upload Image](docs/screenshots/upload.png)
+<img src="docs/screenshots/upload.png" width="320" alt="Dark mobile upload preview">
 
 ---
 
@@ -119,6 +123,7 @@ Traffic-Sign-Recognition-Flask/
 ├── models/
 ├── static/
 ├── templates/
+├── ui/
 │
 ├── app.py
 ├── predict.py
