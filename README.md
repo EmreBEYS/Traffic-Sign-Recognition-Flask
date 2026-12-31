@@ -124,6 +124,7 @@ Traffic-Sign-Recognition-Flask/
 ├── predict.py
 ├── augmentation.py
 ├── cnn.py
+├── training_callbacks.py
 ├── gtsrb_split.py
 ├── evaluate.py
 ├── train_model.py
@@ -214,6 +215,27 @@ models/
 
 ---
 
+## Validation-based training
+
+Run `python train_model.py` for up to 50 epochs. Set a positive limit with `--epochs`, for example `python train_model.py --epochs 20`. Each run starts from scratch. The grouped validation set controls all three callbacks. The independent test set stays separate.
+
+| Callback | Decision at the end of an epoch |
+|---|---|
+| ModelCheckpoint | Save the full model whenever validation loss reaches a new minimum. |
+| ReduceLROnPlateau | After 3 epochs without a lower validation loss, halve the learning rate for the next epoch, down to 0.000001. |
+| EarlyStopping | Stop after 8 epochs without improvement and restore the best weights. |
+
+A tie counts as no improvement. Missing or non-finite validation loss aborts the run. The best checkpoint is exported even when training ends at the epoch limit.
+
+| Default output | Contents |
+|---|---|
+| `models/best.keras` | Best checkpoint with optimizer state. Can be evaluated with `python evaluate.py --model models/best.keras`. |
+| `models/traffic_sign_model.h5` | Inference copy of that checkpoint for Flask and default evaluation. |
+| `reports/training/history.csv` | Epoch (zero-based), training and validation loss and accuracy, and learning rate used that epoch. |
+| `accuracy_graph.png`, `loss_graph.png` | Curves with the minimum validation loss epoch marked. Graphs and terminal output count from 1. |
+
+Outputs are replaced on each run with the same options. The suffixes `_legacy`, `_baseline` and `_legacy_baseline` apply to the checkpoint, inference model, CSV and graphs. Copy any results you want to keep before repeating a run.
+
 ## CNN architecture comparison
 
 The default model accepts normalized 32 × 32 RGB images and predicts 43 classes. Each convolution uses a bias-free kernel followed by Batch Normalization and ReLU. Two pooled blocks (32 and 64 channels) feed a 96-channel convolution on the 4 × 4 grid. Global Average Pooling reduces this to 96 values before dropout and softmax. A kernel L2 penalty of 0.0001 applies to all five convolutions and the output layer.
@@ -232,7 +254,7 @@ python train_model.py --architecture optimized
 python evaluate.py --output reports/optimized
 ```
 
-Both runs use the same grouped split, seed, batch size and 10 epochs. Legacy outputs add `_legacy` before the optional `_baseline` suffix. Default training replaces the model used by Flask. Existing saved models keep their original architecture until retrained.
+Both runs use the same grouped split, seed, batch size and maximum epoch count. Early stopping can select different epochs. Legacy outputs add `_legacy` before the optional `_baseline` suffix. Default training replaces the model used by Flask. Existing saved models keep their original architecture until retrained.
 
 ## Training-only data augmentation
 
