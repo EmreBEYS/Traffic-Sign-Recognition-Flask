@@ -1,6 +1,10 @@
+import argparse
+import math
 import os
+
+from augmentation import training_batches
 from gtsrb_split import split_tracks, load_images
-from tensorflow.keras.utils import to_categorical
+from tensorflow.keras.utils import set_random_seed, to_categorical
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Conv2D, MaxPool2D, Dense, Flatten, Dropout
 import matplotlib.pyplot as plt
@@ -9,7 +13,14 @@ DATASET_PATH = "DataSet/WorkingDataSet"
 IMG_SIZE = 32
 NUM_CLASSES = 43
 
-train_rows, val_rows = split_tracks(DATASET_PATH, NUM_CLASSES, seed=42)
+BATCH_SIZE = 64
+SEED = 42
+parser = argparse.ArgumentParser()
+parser.add_argument("--no-augmentation", action="store_true", help="Train a baseline model")
+args = parser.parse_args()
+set_random_seed(SEED)
+
+train_rows, val_rows = split_tracks(DATASET_PATH, NUM_CLASSES, seed=SEED)
 print(f"Eğitim: {len(train_rows)} görüntü, doğrulama: {len(val_rows)} görüntü")
 print("Ortak levha grubu: 0")
 
@@ -44,18 +55,21 @@ model.compile(
 
 print("Model eğitimi başlıyor...")
 
+augment = not args.no_augmentation
+print("Veri artırma:", "açık" if augment else "kapalı")
 history = model.fit(
-    X_train,
-    y_train,
-    batch_size=64,
+    training_batches(X_train, y_train, BATCH_SIZE, seed=SEED, augment=augment),
+    steps_per_epoch=math.ceil(len(X_train) / BATCH_SIZE),
+    shuffle=False,  # The generator already shuffles each epoch.
     epochs=10,
     validation_data=(X_val, y_val)
 )
 
 os.makedirs("models", exist_ok=True)
-model.save("models/traffic_sign_model.h5")
-
-print("Model kaydedildi: models/traffic_sign_model.h5")
+suffix = "" if augment else "_baseline"
+model_path = f"models/traffic_sign_model{suffix}.h5"
+model.save(model_path)
+print("Model kaydedildi:", model_path)
 
 plt.figure()
 plt.plot(history.history['accuracy'], label='Eğitim Doğruluğu')
@@ -64,7 +78,7 @@ plt.title('Model Doğruluk Grafiği')
 plt.xlabel('Epoch')
 plt.ylabel('Accuracy')
 plt.legend()
-plt.savefig("accuracy_graph.png")
+plt.savefig(f"accuracy_graph{suffix}.png")
 plt.show()
 
 plt.figure()
@@ -74,5 +88,5 @@ plt.title('Model Kayıp Grafiği')
 plt.xlabel('Epoch')
 plt.ylabel('Loss')
 plt.legend()
-plt.savefig("loss_graph.png")
+plt.savefig(f"loss_graph{suffix}.png")
 plt.show()
