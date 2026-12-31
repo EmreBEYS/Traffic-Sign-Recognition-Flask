@@ -123,6 +123,7 @@ Traffic-Sign-Recognition-Flask/
 ├── app.py
 ├── predict.py
 ├── augmentation.py
+├── cnn.py
 ├── gtsrb_split.py
 ├── evaluate.py
 ├── train_model.py
@@ -212,6 +213,26 @@ models/
 ```
 
 ---
+
+## CNN architecture comparison
+
+The default model accepts normalized 32 × 32 RGB images and predicts 43 classes. Each convolution uses a bias-free kernel followed by Batch Normalization and ReLU. Two pooled blocks (32 and 64 channels) feed a 96-channel convolution on the 4 × 4 grid. Global Average Pooling reduces this to 96 values before dropout and softmax. A kernel L2 penalty of 0.0001 applies to all five convolutions and the output layer.
+
+| Architecture | Total parameters | Trainable | Non-trainable |
+|---|---:|---:|---:|
+| legacy | 356,939 | 356,939 | 0 |
+| optimized | 143,915 | 143,339 | 576 |
+
+The parameter count drops by 59.68%. Accuracy and latency require separate measurements. The optimized loss includes L2, so compare validation Macro F1 and per-class recall under identical augmentation settings.
+
+```bash
+python train_model.py --architecture legacy
+python evaluate.py --model models/traffic_sign_model_legacy.h5 --output reports/legacy
+python train_model.py --architecture optimized
+python evaluate.py --output reports/optimized
+```
+
+Both runs use the same grouped split, seed, batch size and 10 epochs. Legacy outputs add `_legacy` before the optional `_baseline` suffix. Default training replaces the model used by Flask. Existing saved models keep their original architecture until retrained.
 
 ## Training-only data augmentation
 
