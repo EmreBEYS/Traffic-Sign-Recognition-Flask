@@ -5,6 +5,7 @@ datasets/
 
 # Trained models
 models/*.h5
+models/*.calibration.json
 models/*.keras
 models/*.pth
 models/*.pt

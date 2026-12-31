@@ -124,6 +124,7 @@ Traffic-Sign-Recognition-Flask/
 ├── predict.py
 ├── augmentation.py
 ├── cnn.py
+├── calibration.py
 ├── training_callbacks.py
 ├── gtsrb_split.py
 ├── evaluate.py
@@ -236,6 +237,21 @@ A tie counts as no improvement. Missing or non-finite validation loss aborts the
 
 Outputs are replaced on each run with the same options. The suffixes `_legacy`, `_baseline` and `_legacy_baseline` apply to the checkpoint, inference model, CSV and graphs. Copy any results you want to keep before repeating a run.
 
+## Confidence calibration
+
+Run `python train_model.py` again to reserve new calibration tracks. Earlier models may already have seen those images. The training script selects the best model using validation loss, then fits one positive temperature T on clean calibration images only. Neither the test set nor the early-stopping validation set is used to fit T.
+
+The classifier exposes its logits z before softmax. The calibrated distribution is softmax(z / T). We minimize mean negative log likelihood by bisection in inverse temperature, with T bounded to [0.05, 20]. Scaling preserves class rankings. Better ECE on unseen data is not guaranteed.
+
+Keep each model with its matching JSON file, for example:
+
+- `models/traffic_sign_model.h5.calibration.json` for Flask
+- `models/best.keras.calibration.json` for the best checkpoint
+
+Each record contains T, the calibration sample count and a SHA-256 fingerprint of the model. Restart Flask after replacing files. Missing, invalid or mismatched metadata falls back to uncalibrated scores (T = 1). The results page labels the score and displays the top three predictions, Shannon entropy in nats and normalized entropy H / ln(43). A high score or low entropy does not establish that the image contains a known sign.
+
+Use `python evaluate.py` for validation diagnostics. For an independent measurement use the labeled test command below. The calibration section of `metrics.json` contains raw and, when available, calibrated NLL, mean entropy and top-class ECE. ECE is the sample-weighted mean absolute difference between accuracy and mean confidence across 15 equal-width bins. Empty bins are omitted. ECE is a dataset statistic, not an individual prediction score.
+
 ## CNN architecture comparison
 
 The default model accepts normalized 32 × 32 RGB images and predicts 43 classes. Each convolution uses a bias-free kernel followed by Batch Normalization and ReLU. Two pooled blocks (32 and 64 channels) feed a 96-channel convolution on the 4 × 4 grid. Global Average Pooling reduces this to 96 values before dropout and softmax. A kernel L2 penalty of 0.0001 applies to all five convolutions and the output layer.
@@ -305,7 +321,7 @@ DataSet/WorkingDataSet/
 └── 00042/
 ```
 
-Use either padded or unpadded class folders (0 through 42). Preserve the original numeric `track_frame` or `class_track_frame` names. The split assumes these IDs identify real tracks. Restore the original names if files were renumbered. CSV annotations are ignored. All classes need at least two tracks.
+Use either padded or unpadded class folders (0 through 42). Preserve the original numeric `track_frame` or `class_track_frame` names. The split assumes these IDs identify real tracks. Restore the original names if files were renumbered. CSV annotations are ignored. Training with calibration requires at least three distinct tracks per class.
 
 Run these checks from the project root before training:
 
@@ -315,7 +331,7 @@ python gtsrb_split.py
 python train_model.py
 ```
 
-The split selects about 20% of the tracks per class for validation (seed 42, at least one per class). All frames of each (class, track) stay together. Image fractions may differ from 20%. The check reports image and track counts and stops if tracks overlap. It cannot detect the same sign copied under unrelated track IDs.
+The split keeps the same 20% validation tracks per class (seed 42). It reserves one eighth of the remaining tracks for calibration, giving roughly 70% training, 20% validation and 10% calibration. Each split has at least one track per class. All frames of each (class, track) stay together. Image fractions may differ from 20%. The check reports image and track counts and stops if tracks overlap. It cannot detect the same sign copied under unrelated track IDs.
 
 ---
 
@@ -355,6 +371,7 @@ Paths default to the CSV directory. Results are overwritten on each run under `r
 
 | File | Contents |
 |---|---|
+| reliability.png | Mean confidence versus observed accuracy for each populated bin |
 | metrics.json | Sample count, accuracy, macro precision, macro recall, macro F1, missing class IDs and split |
 | classification_report.csv | Precision, recall, F1 and true sample count for each class |
 | confusion_matrix.csv | 43 × 43 counts, true classes in rows and predictions in columns |

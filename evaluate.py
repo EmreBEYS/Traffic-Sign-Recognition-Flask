@@ -8,7 +8,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from gtsrb_split import load_images, split_tracks
+from calibration import BINS, calibration_stats, collect_scores, load_logits_model, read_temperature
+from gtsrb_split import split_tracks
 from labels import classes
 
 N = len(classes)
@@ -41,15 +42,37 @@ def read_test_rows(csv_path, root):
     return rows
 
 
-def predict_matrix(model, rows, batch_size=64):
+def confusion_counts(scores, actual):
     matrix = np.zeros((N, N), dtype=np.int64)
-    for start in range(0, len(rows), batch_size):
-        images, actual = load_images(rows[start:start + batch_size], 32)
-        scores = np.asarray(model.predict(images, verbose=0))
-        if scores.shape != (len(actual), N) or not np.isfinite(scores).all():
-            raise ValueError(f"Expected {N} finite scores per image, got {scores.shape}")
-        np.add.at(matrix, (actual, scores.argmax(axis=1)), 1)
+    np.add.at(matrix, (actual, scores.argmax(axis=1)), 1)
     return matrix
+
+
+def predict_matrix(model, rows, batch_size=64):
+    return confusion_counts(*collect_scores(model, rows, N, batch_size))
+
+
+def reliability_report(logits, labels, temperature, output):
+    from matplotlib.figure import Figure
+
+    output.mkdir(parents=True, exist_ok=True)
+    report = {"temperature": temperature, "bin_count": BINS,
+              "raw": calibration_stats(logits, labels)}
+    if temperature is not None:
+        report["calibrated"] = calibration_stats(logits, labels, temperature)
+    figure = Figure(figsize=(6, 6), tight_layout=True)
+    ax = figure.subplots()
+    ax.plot([0, 1], [0, 1], "--", color="gray", label="Perfect calibration")
+    for key in ("raw", "calibrated"):
+        if key in report:
+            bins = report[key]["bins"]
+            ax.plot([b["confidence"] for b in bins], [b["accuracy"] for b in bins],
+                    "o-", label=f"{key} (ECE {report[key]['ece']:.4f})")
+    ax.set(xlim=(0, 1), ylim=(0, 1), xlabel="Mean confidence", ylabel="Accuracy",
+           title="Reliability diagram")
+    ax.legend()
+    figure.savefig(output / "reliability.png", dpi=150)
+    return report
 
 
 def metrics(matrix):
@@ -98,9 +121,11 @@ def plot_matrix(matrix, path):
     image.save(path)
 
 
-def write_reports(matrix, output, split):
+def write_reports(matrix, output, split, calibration=None):
     summary, scores = metrics(matrix)
     summary["split"] = split
+    if calibration is not None:
+        summary["calibration"] = calibration
     output.mkdir(parents=True, exist_ok=True)
     with (output / "classification_report.csv").open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.writer(f)
@@ -137,11 +162,11 @@ def main():
         split = "validation"
         _, rows = split_tracks(args.data, N, seed=42)
 
-    from tensorflow.keras.models import load_model
-
-    model = load_model(args.model, compile=False)
-    matrix = predict_matrix(model, rows)
-    write_reports(matrix, args.output / split, split)
+    model = load_logits_model(args.model)
+    logits, labels = collect_scores(model, rows, N)
+    output = args.output / split
+    report = reliability_report(logits, labels, read_temperature(args.model), output)
+    write_reports(confusion_counts(logits, labels), output, split, report)
 
 
 if __name__ == "__main__":

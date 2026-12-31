@@ -3,7 +3,8 @@ import math
 from pathlib import Path
 
 from augmentation import training_batches
-from gtsrb_split import split_tracks, load_images
+from calibration import calibrate
+from gtsrb_split import split_for_calibration, load_images
 from tensorflow.keras.utils import set_random_seed, to_categorical
 from cnn import IMG_SIZE, NUM_CLASSES, build_model
 from training_callbacks import build_callbacks, export_best
@@ -22,7 +23,7 @@ if args.epochs < 1:
     parser.error("--epochs must be positive")
 set_random_seed(SEED)
 
-train_rows, val_rows = split_tracks(DATASET_PATH, NUM_CLASSES, seed=SEED)
+train_rows, val_rows, calibration_rows = split_for_calibration(DATASET_PATH, NUM_CLASSES, seed=SEED)
 print(f"Eğitim: {len(train_rows)} görüntü, doğrulama: {len(val_rows)} görüntü")
 print("Ortak levha grubu: 0")
 
@@ -58,6 +59,7 @@ history = model.fit(
 losses = history.history["val_loss"]
 best_epoch = losses.index(min(losses)) + 1
 export_best(checkpoint, model_path)
+calibrate(model_path, checkpoint, calibration_rows, NUM_CLASSES)
 print(f"En iyi epoch: {best_epoch}/{len(losses)}, val_loss: {min(losses):.6f}")
 print("Model kaydedildi:", model_path)
 print("Eğitim geçmişi:", history_csv)

@@ -114,7 +114,17 @@
 
             <h3>{{ result.class_name }}</h3>
             <p>Sınıf ID: {{ result.class_id }}</p>
-            <p class="confidence">Güven Oranı: %{{ result.confidence }}</p>
+            <p class="confidence">
+                {{ "Kalibre edilmiş güven" if result.calibrated else "Kalibre edilmemiş skor" }}
+                %{{ result.confidence }}
+            </p>
+            <p>Shannon entropisi {{ result.entropy_nats }} nat</p>
+            <p>Belirsizlik (0–1) {{ result.normalized_entropy }} · 1'e yaklaştıkça belirsizlik artar.</p>
+            <h3>En yüksek üç tahmin</h3>
+            {% for item in result.top_three %}
+            <p>{{ item.class_name }} · %{{ item.score }}</p>
+            {% endfor %}
+            <p>Model yalnızca 43 sınıfı karşılaştırır. Yüksek skor, görüntüde bir levha bulunduğunu garanti etmez.</p>
         </div>
         {% endif %}
     </div>
