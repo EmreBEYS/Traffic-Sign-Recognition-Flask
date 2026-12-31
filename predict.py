@@ -6,7 +6,7 @@ from labels import classes
 IMG_SIZE = 32
 MODEL_PATH = "models/traffic_sign_model.h5"
 
-model = load_model(MODEL_PATH)
+model = load_model(MODEL_PATH, compile=False)
 
 def predict_traffic_sign(image_path):
     image = Image.open(image_path)
