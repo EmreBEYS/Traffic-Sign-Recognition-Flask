@@ -123,6 +123,7 @@ Traffic-Sign-Recognition-Flask/
 ├── app.py
 ├── predict.py
 ├── gtsrb_split.py
+├── evaluate.py
 ├── train_model.py
 ├── labels.py
 ├── requirements.txt
@@ -270,6 +271,33 @@ The generated model will be saved inside
 ```text
 models/
 ```
+
+---
+
+# Model evaluation
+
+After training, run `python evaluate.py` to evaluate the saved model on the same grouped validation tracks (seed 42). Keep the training files and split configuration unchanged. Use `--model` to select a different checkpoint and `--data` to override the training root.
+
+For a final independent evaluation, supply a labeled test CSV. Keep test images out of training and model selection. Use one command matching your layout:
+
+```bash
+# Filename;ClassId with images under DataSet/Test
+python evaluate.py --test-csv DataSet/GT-final_test.csv --test-root DataSet/Test
+
+# Path,ClassId with paths such as Test/00000.png relative to DataSet
+python evaluate.py --test-csv DataSet/Test.csv
+```
+
+Paths default to the CSV directory. Results are overwritten on each run under `reports/validation/` or `reports/test/`. Use `--output` to change the parent directory.
+
+| File | Contents |
+|---|---|
+| metrics.json | Sample count, accuracy, macro precision, macro recall, macro F1, missing class IDs and split |
+| classification_report.csv | Precision, recall, F1 and true sample count for each class |
+| confusion_matrix.csv | 43 × 43 counts, true classes in rows and predictions in columns |
+| confusion_matrix.png | Counts shaded by row fraction. Blue marks correct predictions and orange marks errors. Blank cells are zero. |
+
+Scores range from 0 to 1. Macro F1 averages the 43 individual F1 scores, weighting each class equally. Undefined ratios are zero. Check missing classes before comparing runs because absent classes also contribute zero to Macro F1.
 
 ---
 
