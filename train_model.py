@@ -5,18 +5,16 @@ import os
 from augmentation import training_batches
 from gtsrb_split import split_tracks, load_images
 from tensorflow.keras.utils import set_random_seed, to_categorical
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Conv2D, MaxPool2D, Dense, Flatten, Dropout
+from cnn import IMG_SIZE, NUM_CLASSES, build_model
 import matplotlib.pyplot as plt
 
 DATASET_PATH = "DataSet/WorkingDataSet"
-IMG_SIZE = 32
-NUM_CLASSES = 43
 
 BATCH_SIZE = 64
 SEED = 42
 parser = argparse.ArgumentParser()
 parser.add_argument("--no-augmentation", action="store_true", help="Train a baseline model")
+parser.add_argument("--architecture", choices=("optimized", "legacy"), default="optimized")
 args = parser.parse_args()
 set_random_seed(SEED)
 
@@ -30,28 +28,8 @@ X_val, y_val = load_images(val_rows, IMG_SIZE)
 y_train = to_categorical(y_train, NUM_CLASSES)
 y_val = to_categorical(y_val, NUM_CLASSES)
 
-model = Sequential()
-
-model.add(Conv2D(32, (5, 5), activation='relu', input_shape=(IMG_SIZE, IMG_SIZE, 3)))
-model.add(Conv2D(32, (5, 5), activation='relu'))
-model.add(MaxPool2D(pool_size=(2, 2)))
-model.add(Dropout(0.25))
-
-model.add(Conv2D(64, (3, 3), activation='relu'))
-model.add(Conv2D(64, (3, 3), activation='relu'))
-model.add(MaxPool2D(pool_size=(2, 2)))
-model.add(Dropout(0.25))
-
-model.add(Flatten())
-model.add(Dense(256, activation='relu'))
-model.add(Dropout(0.5))
-model.add(Dense(NUM_CLASSES, activation='softmax'))
-
-model.compile(
-    loss='categorical_crossentropy',
-    optimizer='adam',
-    metrics=['accuracy']
-)
+model = build_model(args.architecture)
+print(f"Mimari: {args.architecture}, parametre sayısı: {model.count_params()}")
 
 print("Model eğitimi başlıyor...")
 
@@ -66,7 +44,9 @@ history = model.fit(
 )
 
 os.makedirs("models", exist_ok=True)
-suffix = "" if augment else "_baseline"
+suffix = "_legacy" if args.architecture == "legacy" else ""
+if not augment:
+    suffix += "_baseline"
 model_path = f"models/traffic_sign_model{suffix}.h5"
 model.save(model_path)
 print("Model kaydedildi:", model_path)
