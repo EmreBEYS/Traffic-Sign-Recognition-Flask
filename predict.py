@@ -13,8 +13,12 @@ temperature = read_temperature(MODEL_PATH)
 
 def predict_traffic_sign(image_path):
     with Image.open(image_path) as image:
-        rgb = image.convert("RGB").resize((IMG_SIZE, IMG_SIZE))
-        batch = np.asarray(rgb, dtype=np.float32)[None] / 255.0
+        return predict_rgb(image.convert("RGB"))
+
+
+def predict_rgb(image):
+    rgb = image.resize((IMG_SIZE, IMG_SIZE))
+    batch = np.asarray(rgb, dtype=np.float32)[None] / 255.0
 
     logits = model.predict(batch, verbose=0)
     probabilities = np.exp(log_probs(logits, temperature or 1.0))[0]
