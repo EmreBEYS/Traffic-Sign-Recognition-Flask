@@ -72,6 +72,8 @@ The trained CNN predicts the uploaded traffic sign and displays the classificati
 
 ## Training Accuracy
 
+These historical curves used a random image split and may include the same physical signs in both subsets. Regenerate them with the grouped split before reporting new results.
+
 The graph below shows the training and validation accuracy throughout the learning process.
 
 ![Training Accuracy](accuracy_graph.png)
@@ -120,6 +122,7 @@ Traffic-Sign-Recognition-Flask/
 │
 ├── app.py
 ├── predict.py
+├── gtsrb_split.py
 ├── train_model.py
 ├── labels.py
 ├── requirements.txt
@@ -176,7 +179,7 @@ pip install -r requirements.txt
 
 # ▶ Running the Application
 
-Start the Flask server
+Train the model first using the dataset instructions below, then start the Flask server
 
 ```bash
 python app.py
@@ -225,16 +228,30 @@ python predict.py
 
 The dataset is **not included** in this repository because of its large size.
 
-Expected directory structure:
+Place only GTSRB **training** images under `DataSet/WorkingDataSet`. Keep the official test set separate. For example:
 
 ```text
-DataSet/
-├── Train/
-├── Test/
-└── Meta/
+DataSet/WorkingDataSet/
+├── 00000/
+│   ├── 00000_00000.ppm
+│   ├── 00000_00001.ppm
+│   └── 00001_00000.ppm
+├── 00001/
+...
+└── 00042/
 ```
 
-Place the dataset inside the `DataSet` directory before training the model.
+Use either padded or unpadded class folders (0 through 42). Preserve the original numeric `track_frame` or `class_track_frame` names. The split assumes these IDs identify real tracks. Restore the original names if files were renumbered. CSV annotations are ignored. All classes need at least two tracks.
+
+Run these checks from the project root before training:
+
+```bash
+python -m unittest discover -s tests -v
+python gtsrb_split.py
+python train_model.py
+```
+
+The split selects about 20% of the tracks per class for validation (seed 42, at least one per class). All frames of each (class, track) stay together. Image fractions may differ from 20%. The check reports image and track counts and stops if tracks overlap. It cannot detect the same sign copied under unrelated track IDs.
 
 ---
 
